@@ -99,6 +99,7 @@ Todas llevan `user_id` (el dueño) y la regla de seguridad.
   - Resultado $ = (salida − entrada) × cantidad.
   - Resultado % = salida ÷ entrada − 1.
   - Tesis y stop son obligatorios.
+  - Si el stop está arriba de la entrada, es una venta en corto: el resultado se invierte (se gana si el precio baja). *(Decisión de Claude, 2026-12-01.)*
   - Resumen: capital actual = capital inicial + suma de resultados cerrados. % ganadoras = cerradas con ganancia ÷ cerradas.
 - **Fuerza relativa (Fase 3):** con los precios que Emilio captura cada semana, para 1, 3 y 6 meses: FR = (1 + rendimiento del sector) ÷ (1 + rendimiento del índice) − 1. Se ordena del más fuerte al más débil según el promedio de los tres periodos. *(Decisión de Claude; se revisa contra el libro de Carr en la Fase 3.)* **Universo (decisión de Emilio, 2026-12-01: opción A):** los 11 ETFs sectoriales de EE. UU. contra SPY (S&P 500), como en el libro de Carr: XLK, XLF, XLV, XLY, XLP, XLE, XLI, XLB, XLU, XLRE y XLC. La lista se puede editar después. La Bolsa Virtual cubre EE. UU., México, España y otros mercados con CFDs.
   - Periodos: 1 mes = 4 semanas, 3 meses = 13 y 6 meses = 26. Para cada uno se usa la captura más cercana a esa fecha, con 7 días de tolerancia. Si no hay captura, sale "—".

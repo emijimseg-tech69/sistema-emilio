@@ -167,10 +167,14 @@ export function numero(texto) {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Venta en corto si el stop está arriba de la entrada: ahí se gana cuando el precio baja. */
+export const esCorto = op => Number(op.stop) > Number(op.precio_entrada);
+
 export function resultadoOperacion(op) {
   if (op.precio_salida === null || op.precio_salida === undefined) return null;
   const entrada = Number(op.precio_entrada), salida = Number(op.precio_salida), cantidad = Number(op.cantidad);
-  return { pesos: redondea((salida - entrada) * cantidad, 2), pct: redondea((salida / entrada - 1) * 100, 2) };
+  const signo = esCorto(op) ? -1 : 1;
+  return { pesos: redondea(signo * (salida - entrada) * cantidad, 2), pct: redondea(signo * (salida / entrada - 1) * 100, 2) };
 }
 
 /** Lo que se pierde si el precio toca el stop. */

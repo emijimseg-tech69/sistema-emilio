@@ -18,7 +18,7 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 
 ## Cómo correrla
 - Local: preview `sistema-emilio` en `.claude/launch.json` (`python servidor.py`, puerto 5173, sin caché para ver siempre el código nuevo). Abre `http://localhost:5173`.
-- Rutas: `#hoy`, `#rutina`, `#habitos`, `#lecturas`, `#lecturas/<id>`, `#lecturas/repaso`, `#semana`, `#ajustes`. La parte después de `/` llega como `param` a `render(el, param)`.
+- Rutas: `#hoy`, `#rutina`, `#habitos`, `#lecturas`, `#lecturas/<id>`, `#lecturas/repaso`, `#inversion`, `#inversion/fuerza`, `#inversion/estacionalidad`, `#semana`, `#ajustes`. La parte después de `/` llega como `param` a `render(el, param)`.
 - Modo demo: en la pantalla "Conectar", liga "Probar sin conexión". Guarda en localStorage (`se.demo.*`) y no pide login. Sirve para probar sin Supabase.
 - Pruebas: `http://localhost:5173/tests.html` (no hay Node en esta máquina; las pruebas corren en el navegador).
 - Base de datos: `supabase/esquema.sql` se pega en el SQL Editor de Supabase. Se puede correr más de una vez.
@@ -36,7 +36,7 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
   - Proyecto Supabase: `sistema-emilio`, región us-east-1. Registros nuevos desactivados.
   - Para subir cambios: `git push` (credential.helper=manager en la config local; usa la sesión guardada de GitHub).
 - [x] Fase 2 (2026-12-01): Lecturas (lista por estado, ficha, 3 ideas por sesión), Repaso "ocultas primero" (`#lecturas/repaso`) y Revisión semanal con gráfica de 12 semanas (tres filas pequeñas, cada una con su escala). Probada en modo demo y publicada.
-- [ ] Fase 3: Inversión
+- [x] Fase 3 (2026-12-01): Inversión con tres secciones. Bitácora: resumen con capital virtual, tesis y stop obligatorios, riesgo en vivo, cerrar con lección. Fuerza relativa: los 11 ETFs de Carr contra SPY, captura semanal manual (se pueden capturar fechas pasadas), tabla a 1/3/6 meses. Estacionalidad: patrones por mes y otros ciclos. Probada en modo demo y publicada.
 - [ ] Fase 4: Recordatorios + exportar
 
 ## Decisiones
@@ -47,3 +47,6 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - 2026-12-01: Repaso con la idea oculta primero (opción B, la eligió Emilio): pista de libro + sesión, luego "Mostrar" y se marca cada idea.
 - 2026-12-01: Las fechas de ideas y repasos se mandan desde el aparato (no se usa `current_date` de Supabase, que va en UTC).
 - 2026-12-01: La regla de categoría "escuela" (EBC/traslado/regreso) va antes que SAAR, porque "EBC · en recesos: … SAAR ligero" es escuela.
+- 2026-12-01: Universo de fuerza relativa = 11 ETFs sectoriales de EE. UU. contra SPY (opción A, la eligió Emilio). Lista editable.
+- 2026-12-01: Si el stop está arriba de la entrada, la operación es una venta en corto: el resultado se invierte (gana si baja) y se marca "Corto".
+- 2026-12-01: Sin alertas de precios. Fuera del bloque de inversión de la rutina solo se muestra una línea discreta con su horario.

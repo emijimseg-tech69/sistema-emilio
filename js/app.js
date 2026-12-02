@@ -1,25 +1,20 @@
 // Arranque, navegación y pantallas de acceso.
 import { config, guardarConfig, borrarConfig, haySesion, entrar, SesionVencida } from './api.js';
-import { h, aviso, ICONOS, icono } from './ui.js';
+import { h, aviso, ICONOS } from './ui.js';
 import * as hoy from './vistas/hoy.js';
 import * as rutina from './vistas/rutina.js';
 import * as habitos from './vistas/habitos.js';
 import * as ajustes from './vistas/ajustes.js';
 import * as lecturas from './vistas/lecturas.js';
 import * as semana from './vistas/semana.js';
-
-const proximamente = (titulo, fase, nombreIcono) => ({
-  titulo,
-  render: el => el.append(h('div', { class: 'proximamente' },
-    icono(nombreIcono), h('p', {}, `${titulo} llega en la Fase ${fase}.`))),
-});
+import * as inversion from './vistas/inversion.js';
 
 const VISTAS = {
   hoy: { titulo: 'Hoy', ...hoy },
   rutina: { titulo: 'Rutina', ...rutina },
   habitos: { titulo: 'Hábitos', ...habitos },
   lecturas: { titulo: 'Lecturas', ...lecturas },
-  inversion: proximamente('Inversión', 3, 'inversion'),
+  inversion: { titulo: 'Inversión', ...inversion },
   semana: { titulo: 'Semana', ...semana },
   ajustes: { titulo: 'Ajustes', ...ajustes },
 };

@@ -1,12 +1,12 @@
 // Service worker: guarda la app para que abra rápido y funcione sin señal.
 // Primero intenta internet (así siempre ves la última versión) y si no hay, usa la copia guardada.
 // Las llamadas a Supabase y a otros sitios no se guardan.
-const CACHE = 'se-v2';
+const CACHE = 'se-v3';
 const ARCHIVOS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/api.js', 'js/datos.js', 'js/logic.js', 'js/importar.js', 'js/ui.js',
   'js/vistas/hoy.js', 'js/vistas/rutina.js', 'js/vistas/habitos.js', 'js/vistas/ajustes.js',
-  'js/vistas/lecturas.js', 'js/vistas/semana.js',
+  'js/vistas/lecturas.js', 'js/vistas/semana.js', 'js/vistas/inversion.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

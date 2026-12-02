@@ -171,6 +171,11 @@ prueba('resultado de operación ganadora y perdedora', () => {
   igual(resultadoOperacion(pierde), { pesos: -100, pct: -10 });
   igual(resultadoOperacion(abierta), null);
 });
+prueba('venta en corto (stop arriba de la entrada): gana si baja', () => {
+  const corto = { precio_entrada: 100, cantidad: 10, stop: 105, precio_salida: 90 };
+  igual(resultadoOperacion(corto), { pesos: 100, pct: 10 });
+  igual(resultadoOperacion({ ...corto, precio_salida: 110 }), { pesos: -100, pct: -10 });
+});
 prueba('riesgo: lo que pierdes si toca el stop', () => {
   igual(riesgoOperacion(abierta, 10000), { pesos: 200, pct: 2 });
   igual(riesgoOperacion(abierta, null), { pesos: 200, pct: null });

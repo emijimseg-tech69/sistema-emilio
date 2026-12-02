@@ -249,8 +249,6 @@ body.sin-sesion #aviso { bottom: 24px; }
 .acceso p { color: var(--suave); margin: 0 0 4px; font-size: 15px; }
 .acceso .boton { margin-top: 18px; }
 
-.proximamente { text-align: center; padding: 48px 24px; color: var(--suave); }
-.proximamente .icono svg { width: 40px; height: 40px; }
 
 /* ── Lecturas ── */
 .oculto { display: none; }
@@ -319,7 +317,50 @@ svg.mini .barra path { opacity: .45; transition: opacity .15s; }
 svg.mini .barra.elegida path, svg.mini .barra:hover path { opacity: 1; }
 .eje { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--suave); }
 
+/* ── Inversión ── */
+.seg-links { margin-bottom: 12px; }
+.seg-links a { display: grid; place-items: center; min-height: 38px; border-radius: 10px; color: var(--suave); text-decoration: none; font-size: 14px; text-align: center; line-height: 1.15; padding: 2px 4px; }
+.seg-links a.activo { background: var(--tarjeta); color: var(--texto); font-weight: 600; box-shadow: var(--sombra); }
+.linea-bloque { font-size: 13px; color: var(--suave); margin: 0 4px 12px; }
+.resumen.tres { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.resumen.tres div { padding: 8px 10px; min-width: 0; }
+.resumen.tres b { font-size: 17px; display: block; }
+.pos { color: var(--salud); }
+.neg { color: var(--peligro); }
+.tres-campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tres-campos > * { min-width: 0; }
+.tarjeta input[inputmode="decimal"] { font-variant-numeric: tabular-nums; }
+.info-op { font-size: 13px; color: var(--suave); margin: 10px 0 0; min-height: 1em; font-variant-numeric: tabular-nums; }
+.ops { list-style: none; margin: 0; padding: 0; }
+.ops > li + li { border-top: 1px solid var(--linea); }
+.op { padding: 12px 2px; }
+.op-cerrada { width: 100%; display: flex; flex-direction: column; gap: 2px; border: 0; background: none; text-align: left; font-size: 15px; }
+.op-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.op-cab b { font-size: 16px; }
+.op-cab span { font-variant-numeric: tabular-nums; }
+.op-datos { font-size: 13px; color: var(--suave); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.op-tesis { font-size: 14px; margin: 6px 0 0; color: var(--texto); white-space: pre-wrap; }
+.op .acciones { margin-top: 8px; }
+
+.tabla-scroll { overflow-x: auto; margin: 0 -4px; }
+table.fr { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.fr th { font-size: 12px; font-weight: 500; color: var(--suave); text-align: right; padding: 4px 4px 6px; }
+table.fr td { text-align: right; padding: 7px 4px; border-top: 1px solid var(--linea); white-space: nowrap; }
+table.fr .izq { text-align: left; }
+table.fr td.izq small { display: block; font-size: 11px; color: var(--suave); max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+table.fr td:first-child { color: var(--suave); width: 1.5em; }
+table.fr td.prom { font-weight: 650; }
+table.fr tr.fuerte td:first-child { box-shadow: inset 3px 0 0 var(--aprendizaje); color: var(--texto); font-weight: 650; }
+.nota { font-size: 13px; color: var(--suave); margin: 12px 0 0; }
+.nota.centro { text-align: center; margin: 4px 12px 0; }
+.precios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 10px; margin-top: 12px; }
+.precio { display: grid; gap: 4px; min-width: 0; }
+.precio span { font-size: 13px; font-weight: 600; }
+.precio small { font-weight: 400; color: var(--suave); }
+.este-mes { border-left: 5px solid var(--aprendizaje); }
+
 @media (hover: hover) {
   .fila-libro:hover, .fila-idea:hover { background: var(--campo-fondo); border-radius: 10px; }
   .habito:hover, .fila-bloque:hover, .fila-regla:hover { background: var(--campo-fondo); border-radius: 10px; }
 }
+.nota.aviso-fr { margin: 0 0 8px; color: var(--texto); }
