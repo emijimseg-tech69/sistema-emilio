@@ -1,7 +1,7 @@
 // Service worker: guarda la app para que abra rápido y funcione sin señal.
 // Primero intenta internet (así siempre ves la última versión) y si no hay, usa la copia guardada.
 // Las llamadas a Supabase y a otros sitios no se guardan.
-const CACHE = 'se-v4';
+const CACHE = 'se-v5';
 const ARCHIVOS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/api.js', 'js/datos.js', 'js/logic.js', 'js/importar.js', 'js/ui.js', 'js/avisos.js',

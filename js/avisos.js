@@ -34,8 +34,22 @@ export async function activar() {
   let sub = await reg.pushManager.getSubscription();
   if (sub) await sub.unsubscribe(); // por si quedó una con otra llave
   sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesDeBase64Url(llave) });
+  try { await guardar(sub); }
+  catch (e) { await sub.unsubscribe().catch(() => {}); throw e; } // que el aparato no crea que quedó activo
+}
+
+/** Guarda en Supabase la dirección de este aparato. */
+async function guardar(sub) {
   const { endpoint, keys } = sub.toJSON();
   await db.upsert('suscripciones_push', [{ endpoint, p256dh: keys.p256dh, auth: keys.auth, aparato: nombreAparato() }], 'endpoint');
+}
+
+/** ¿Supabase tiene registrado este aparato? Si no, lo vuelve a guardar. Devuelve true si quedó registrado. */
+export async function asegurarRegistro(sub) {
+  const filas = await db.listar('suscripciones_push', { filtros: { endpoint: `eq.${sub.endpoint}` }, select: 'id' });
+  if (filas.length) return true;
+  await guardar(sub);
+  return true;
 }
 
 export async function desactivar() {

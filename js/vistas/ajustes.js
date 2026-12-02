@@ -80,12 +80,17 @@ function tarjetaRecordatorios() {
       estado.replaceChildren(h('p', { class: 'vacio texto-chico' }, 'Los avisos están bloqueados para esta app. En el iPhone: Configuración → Notificaciones → Sistema de Emilio. En la compu: el candado junto a la dirección de la página.'));
       return;
     }
-    const sub = await Avisos.suscripcionActual();
+    let sub = await Avisos.suscripcionActual();
+    if (sub) {
+      // El aparato cree que está activo: confirmar que Supabase también lo tiene (si no, se repara solo).
+      try { await Avisos.asegurarRegistro(sub); }
+      catch (e) { aviso(e.message, 'error'); await sub.unsubscribe().catch(() => {}); sub = null; }
+    }
     if (sub) {
       const probar = h('button', { class: 'boton secundario' }, 'Mandar aviso de prueba');
       probar.onclick = ocupado(probar, async () => {
         const n = await Avisos.probar();
-        aviso(n ? 'Listo: el aviso va en camino.' : 'No hay aparatos activados.');
+        aviso(n ? 'Listo: el aviso va en camino.' : 'El aviso no salió. Toca "Desactivar aquí" y luego "Activar" otra vez.', n ? undefined : 'error');
       });
       const quitar = h('button', { class: 'boton peligro' }, 'Desactivar aquí');
       quitar.onclick = ocupado(quitar, async () => { await Avisos.desactivar(); aviso('Avisos desactivados en este aparato'); await pintarEstado(); });
