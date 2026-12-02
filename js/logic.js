@@ -239,6 +239,81 @@ export function fuerzaRelativa(simbolos, precios) {
   return { fecha: actual, faltaIndice: !indice || Boolean(actual && precio(indice.simbolo, actual) === null), filas };
 }
 
+// ───────────── Recordatorios ─────────────
+// OJO: horaMexico y avisosQueTocan están copiadas en supabase/functions/recordatorios/index.ts.
+// Si cambias una, cambia la otra.
+const fmtMexico = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+/** Fecha, día (1 = lunes) y minuto del día en Guadalajara, sin importar la zona del aparato o del servidor. */
+export function horaMexico(date) {
+  const p = Object.fromEntries(fmtMexico.formatToParts(date).map(x => [x.type, x.value]));
+  const fecha = `${p.year}-${p.month}-${p.day}`;
+  return { fecha, dia: diaSemana(deClave(fecha)), minutos: Number(p.hour) * 60 + Number(p.minute) };
+}
+
+export const MINUTOS_AVISO = 5;
+
+/** Bloques con interruptor prendido que empiezan dentro de 4 a 5 minutos (la ventana tolera un reloj retrasado). */
+export function avisosQueTocan(bloques, activos, ahora) {
+  const salida = [];
+  for (const k of [MINUTOS_AVISO - 1, MINUTOS_AVISO]) {
+    const t = ahora.minutos + k, otroDia = t >= 1440;
+    const dia = otroDia ? (ahora.dia % 7) + 1 : ahora.dia;
+    const fecha = otroDia ? sumarDias(ahora.fecha, 1) : ahora.fecha;
+    for (const b of bloques) {
+      const texto = (b.texto || '').trim();
+      if (b.dia === dia && aMinutos(b.inicio) === t % 1440 && activos.has(texto)) {
+        salida.push({ bloque_id: b.id, texto, inicio: b.inicio, fecha });
+      }
+    }
+  }
+  return salida;
+}
+
+const LETRAS_DIA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+function diasCompactos(dias) {
+  const ds = [...new Set(dias)].sort((a, b) => a - b), grupos = [];
+  for (const d of ds) {
+    const g = grupos[grupos.length - 1];
+    if (g && d === g[1] + 1) g[1] = d; else grupos.push([d, d]);
+  }
+  return grupos.flatMap(([a, b]) => (b - a >= 2 ? [`${LETRAS_DIA[a - 1]}–${LETRAS_DIA[b - 1]}`]
+    : Array.from({ length: b - a + 1 }, (_, i) => LETRAS_DIA[a - 1 + i]))).join(', ');
+}
+
+/** Un renglón por nombre de bloque, en el orden de su hora más temprana, con "L–V · 15:00". */
+export function nombresDeBloques(bloques) {
+  const grupos = new Map();
+  for (const b of bloques) {
+    const nombre = (b.texto || '').trim();
+    if (!nombre) continue;
+    if (!grupos.has(nombre)) grupos.set(nombre, { nombre, categoria: b.categoria, dias: [], horas: new Set(), min: Infinity });
+    const g = grupos.get(nombre);
+    g.dias.push(b.dia); g.horas.add(b.inicio); g.min = Math.min(g.min, aMinutos(b.inicio));
+  }
+  return [...grupos.values()]
+    .sort((a, b) => a.min - b.min || a.nombre.localeCompare(b.nombre))
+    .map(g => ({ nombre: g.nombre, categoria: g.categoria,
+      resumen: `${diasCompactos(g.dias)} · ${g.horas.size === 1 ? [...g.horas][0] : 'varias horas'}` }));
+}
+
+// ───────────── Exportar ─────────────
+/** Quita columnas internas y cambia referencias por nombres: cambios = { columna: [nuevoNombre, {id: nombre}] }. */
+export function filasExport(filas, cambios = {}) {
+  return filas.map(f => {
+    const o = {};
+    for (const [k, v] of Object.entries(f)) {
+      if (k === 'id' || k === 'user_id') continue;
+      if (cambios[k]) { const [nombre, mapa] = cambios[k]; o[nombre] = mapa[v] ?? v; } else o[k] = v;
+    }
+    return o;
+  });
+}
+
 /** "quedan 1 h 5 min" */
 export function duracionTexto(ms) {
   const min = Math.max(0, Math.ceil(ms / 60000));

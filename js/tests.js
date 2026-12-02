@@ -7,6 +7,7 @@ import {
   INTERVALOS, sumarDias, lunesDe, siguienteRepaso, ideasPendientes, agruparRepaso, promedioSemana,
 } from './logic.js';
 import { numero, resultadoOperacion, riesgoOperacion, resumenBitacora, fuerzaRelativa } from './logic.js';
+import { horaMexico, avisosQueTocan, nombresDeBloques, filasExport } from './logic.js';
 import { leerLibro, serialAFecha, fraccionAHora } from './importar.js';
 
 const salida = document.getElementById('salida');
@@ -272,6 +273,46 @@ prueba('leerLibro: libros', () => {
 });
 prueba('leerLibro: hojas faltantes no truenan', () => {
   igual(leerLibro({}), { bloques: [], reglas: [], habitos: [], registros: [], notas: [], libros: [] });
+});
+
+// ── Fase 4: avisos y exportar ──
+prueba('horaMexico: 21:00 UTC = 15:00 en Guadalajara', () => {
+  igual(horaMexico(new Date('2026-12-01T21:00:00Z')), { fecha: '2026-12-01', dia: 2, minutos: 900 });
+});
+const bloquesAviso = [
+  { id: 1, dia: 2, inicio: '15:00', fin: '16:00', texto: 'Inversión + Anki ' },
+  { id: 2, dia: 2, inicio: '15:00', fin: '16:00', texto: 'Libre' },
+  { id: 3, dia: 3, inicio: '00:03', fin: '06:00', texto: 'Dormir' },
+];
+const activos = new Set(['Inversión + Anki', 'Dormir']);
+const martes = minutos => ({ fecha: '2026-12-01', dia: 2, minutos });
+prueba('avisosQueTocan: 5 minutos antes, solo nombres prendidos', () => {
+  igual(avisosQueTocan(bloquesAviso, activos, martes(14 * 60 + 55)),
+    [{ bloque_id: 1, texto: 'Inversión + Anki', inicio: '15:00', fecha: '2026-12-01' }]);
+});
+prueba('avisosQueTocan: ventana de 4 a 5 minutos', () => {
+  igual(avisosQueTocan(bloquesAviso, activos, martes(14 * 60 + 56)).length, 1);
+  igual(avisosQueTocan(bloquesAviso, activos, martes(14 * 60 + 54)).length, 0);
+});
+prueba('avisosQueTocan: bloque de las 00:03 avisa 23:58 del día anterior', () => {
+  igual(avisosQueTocan(bloquesAviso, activos, martes(23 * 60 + 58)),
+    [{ bloque_id: 3, texto: 'Dormir', inicio: '00:03', fecha: '2026-12-02' }]);
+});
+prueba('nombresDeBloques: únicos, ordenados y con resumen', () => {
+  const bs = [];
+  for (let d = 1; d <= 6; d++) bs.push({ dia: d, inicio: '06:00', fin: '07:00', texto: 'Gym', categoria: 'salud' });
+  for (const d of [1, 3, 5]) {
+    bs.push({ dia: d, inicio: '21:00', fin: '22:00', texto: 'Lectura', categoria: 'aprendizaje' });
+    bs.push({ dia: d, inicio: '07:00', fin: '08:00', texto: 'Lectura ', categoria: 'aprendizaje' });
+  }
+  igual(nombresDeBloques(bs), [
+    { nombre: 'Gym', categoria: 'salud', resumen: 'L–S · 06:00' },
+    { nombre: 'Lectura', categoria: 'aprendizaje', resumen: 'L, X, V · varias horas' },
+  ]);
+});
+prueba('filasExport: sin id ni user_id y con nombres en lugar de referencias', () => {
+  const filas = [{ id: 9, user_id: 'u', fecha: '2026-12-01', habito_id: 4, hecho: true }];
+  igual(filasExport(filas, { habito_id: ['Hábito', { 4: 'Gym' }] }), [{ fecha: '2026-12-01', 'Hábito': 'Gym', hecho: true }]);
 });
 
 const resumen = document.getElementById('resumen');
