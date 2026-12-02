@@ -3,6 +3,9 @@ import {
   fechaClave, diaSemana, aMinutos, deMinutos, bloqueActual,
   aplicaHabito, puntajeDia, categoriaDe, esCierre,
 } from './logic.js';
+import {
+  INTERVALOS, sumarDias, lunesDe, siguienteRepaso, ideasPendientes, agruparRepaso, promedioSemana,
+} from './logic.js';
 import { leerLibro, serialAFecha, fraccionAHora } from './importar.js';
 
 const salida = document.getElementById('salida');
@@ -109,6 +112,51 @@ prueba('esCierre', () => {
   igual(esCierre('Cierre del día'), true);
   igual(esCierre('Gym'), false);
 });
+
+// ── Repaso espaciado ──
+prueba('intervalos 1, 3, 7, 14, 30', () => igual(INTERVALOS, [1, 3, 7, 14, 30]));
+prueba('sumarDias cruza de mes y de año', () => {
+  igual(sumarDias('2026-11-30', 1), '2026-12-01');
+  igual(sumarDias('2026-12-31', 1), '2027-01-01');
+  igual(sumarDias('2026-12-01', -1), '2026-11-30');
+});
+prueba('lunesDe', () => {
+  igual(lunesDe('2026-12-06'), '2026-11-30');
+  igual(lunesDe('2026-11-30'), '2026-11-30');
+  igual(lunesDe('2026-12-02'), '2026-11-30');
+});
+prueba('recordada en nivel 0 → nivel 1, repaso en 3 días', () =>
+  igual(siguienteRepaso({ nivel: 0 }, true, '2026-12-02'), { nivel: 1, proximo_repaso: '2026-12-05', dominada: false }));
+prueba('recordada en nivel 3 → nivel 4, repaso en 30 días', () =>
+  igual(siguienteRepaso({ nivel: 3 }, true, '2026-12-01'), { nivel: 4, proximo_repaso: '2026-12-31', dominada: false }));
+prueba('recordada en nivel 4 → dominada', () =>
+  igual(siguienteRepaso({ nivel: 4, proximo_repaso: '2026-12-31' }, true, '2026-12-31').dominada, true));
+prueba('no recordada → vuelve a 1 día', () =>
+  igual(siguienteRepaso({ nivel: 3 }, false, '2026-12-01'), { nivel: 0, proximo_repaso: '2026-12-02', dominada: false }));
+const ideas = [
+  { id: 1, libro_id: 7, fecha: '2026-11-28', texto: 'a', nivel: 0, proximo_repaso: '2026-11-29', dominada: false },
+  { id: 2, libro_id: 7, fecha: '2026-11-28', texto: 'b', nivel: 0, proximo_repaso: '2026-11-29', dominada: false },
+  { id: 3, libro_id: 9, fecha: '2026-11-30', texto: 'c', nivel: 0, proximo_repaso: '2026-12-01', dominada: false },
+  { id: 4, libro_id: 9, fecha: '2026-11-30', texto: 'd', nivel: 1, proximo_repaso: '2026-12-03', dominada: false },
+  { id: 5, libro_id: 9, fecha: '2026-11-01', texto: 'e', nivel: 4, proximo_repaso: '2026-11-20', dominada: true },
+];
+prueba('ideasPendientes: vencidas y no dominadas', () =>
+  igual(ideasPendientes(ideas, '2026-12-01').map(i => i.id), [1, 2, 3]));
+prueba('agruparRepaso: por libro y sesión, la más antigua primero', () =>
+  igual(agruparRepaso(ideasPendientes(ideas, '2026-12-01')).map(g => [g.libro_id, g.fecha, g.ideas.length]),
+    [[7, '2026-11-28', 2], [9, '2026-11-30', 1]]));
+
+// ── Semana ──
+prueba('promedioSemana: solo días con registro y hasta hoy', () => {
+  const regs = [
+    { fecha: '2026-11-30', habito_id: 1, hecho: true }, { fecha: '2026-11-30', habito_id: 2, hecho: true },   // 100
+    { fecha: '2026-12-01', habito_id: 1, hecho: true }, { fecha: '2026-12-01', habito_id: 2, hecho: false },  // 50
+    { fecha: '2026-12-03', habito_id: 1, hecho: true },                                                       // futuro
+  ];
+  igual(promedioSemana(habitos, regs, '2026-11-30', '2026-12-02'), { pct: 75, dias: 2 });
+});
+prueba('promedioSemana sin datos → null', () =>
+  igual(promedioSemana(habitos, [], '2026-11-30', '2026-12-06'), { pct: null, dias: 0 }));
 
 // ── Importar ──
 prueba('serialAFecha y fraccionAHora', () => {

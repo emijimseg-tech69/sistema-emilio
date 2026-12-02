@@ -109,6 +109,52 @@ export function esCierre(texto) {
   return /prioridades|cierre/i.test(texto || '');
 }
 
+// ───────────── Repaso espaciado ─────────────
+export const INTERVALOS = [1, 3, 7, 14, 30];
+
+export function sumarDias(clave, n) {
+  const d = deClave(clave);
+  return fechaClave(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}
+
+export const lunesDe = clave => sumarDias(clave, 1 - diaSemana(deClave(clave)));
+
+/** Nuevo estado de una idea después de repasarla. nivel 0..4 = el repaso que acaba de hacer (1, 3, 7, 14, 30 días). */
+export function siguienteRepaso(idea, recordo, hoy) {
+  if (!recordo) return { nivel: 0, proximo_repaso: sumarDias(hoy, INTERVALOS[0]), dominada: false };
+  const nivel = (idea.nivel || 0) + 1;
+  if (nivel >= INTERVALOS.length) {
+    return { nivel: INTERVALOS.length - 1, proximo_repaso: idea.proximo_repaso || hoy, dominada: true };
+  }
+  return { nivel, proximo_repaso: sumarDias(hoy, INTERVALOS[nivel]), dominada: false };
+}
+
+export const ideasPendientes = (ideas, hoy) => ideas.filter(i => !i.dominada && i.proximo_repaso <= hoy);
+
+/** Agrupa por libro y sesión (fecha), la sesión más antigua primero. */
+export function agruparRepaso(ideas) {
+  const grupos = new Map();
+  for (const i of ideas) {
+    const k = `${i.fecha}|${i.libro_id}`;
+    if (!grupos.has(k)) grupos.set(k, { libro_id: i.libro_id, fecha: i.fecha, ideas: [] });
+    grupos.get(k).ideas.push(i);
+  }
+  return [...grupos.values()].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.libro_id - b.libro_id));
+}
+
+// ───────────── Semana ─────────────
+/** Promedio de hábitos de lunes a domingo, solo con días registrados y que ya pasaron. */
+export function promedioSemana(habitos, registros, lunes, hoy) {
+  const pcts = [];
+  for (let k = 0; k < 7; k++) {
+    const dia = sumarDias(lunes, k);
+    if (dia > hoy || !registros.some(r => r.fecha === dia)) continue;
+    const p = puntajeDia(habitos, registros, dia).pct;
+    if (p !== null) pcts.push(p);
+  }
+  return { pct: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null, dias: pcts.length };
+}
+
 /** "quedan 1 h 5 min" */
 export function duracionTexto(ms) {
   const min = Math.max(0, Math.ceil(ms / 60000));

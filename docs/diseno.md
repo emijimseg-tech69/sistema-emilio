@@ -92,6 +92,7 @@ Todas llevan `user_id` (el dueño) y la regla de seguridad.
   - Lunes a viernes aplican los 10.
   - Sábado no aplican Lectura ni Inversión + Anki (ese día toca social/familia).
   - Domingo no aplican SAAR bloque 1, SAAR bloque 2/campo, Gym ni Inversión + Anki.
+- **Cómo se repasa (decisión de Emilio, 2026-12-01: opción B, "ocultas primero"):** la app no muestra la idea. Primero da la pista: libro + fecha de la sesión + cuántas ideas toca recordar. Emilio intenta recordarlas sin ver, toca "Mostrar" y marca cada idea como "la recordé" o "no la recordé".
 - **Repaso espaciado:** al guardar una idea, el primer repaso es en 1 día. Si la recuerda, pasa al siguiente intervalo (1 → 3 → 7 → 14 → 30 días). Si la recuerda en el de 30 días, queda "dominada" y ya no vuelve. Si no la recuerda, regresa a 1 día. *(Decisión de Claude.)*
 - **Bitácora de operaciones:**
   - Monto = precio de entrada × cantidad.
@@ -100,7 +101,8 @@ Todas llevan `user_id` (el dueño) y la regla de seguridad.
   - Tesis y stop son obligatorios.
   - Resumen: capital actual = capital inicial + suma de resultados cerrados. % ganadoras = cerradas con ganancia ÷ cerradas.
 - **Fuerza relativa (Fase 3):** con los precios que Emilio captura cada semana, para 1, 3 y 6 meses: FR = (1 + rendimiento del sector) ÷ (1 + rendimiento del índice) − 1. Se ordena del más fuerte al más débil según el promedio de los tres periodos. *(Decisión de Claude; se revisa contra el libro de Carr en la Fase 3.)* El universo (emisoras de la BMV contra el IPC, ETFs contra el S&P 500, o los dos) se decide al empezar la Fase 3.
-- **Revisión semanal:** la semana va de lunes a domingo. Se llenan solos el promedio de hábitos, las operaciones de la semana y los libros con ideas o cambio de estado esa semana.
+- **Revisión semanal:** la semana va de lunes a domingo. Se llenan solos el promedio de hábitos, las operaciones de la semana y los libros con ideas esa semana, o empezados o terminados en ella (según sus fechas de inicio y fin).
+- **Fechas de libros:** al pasar un libro a "Leyendo", se pone hoy como inicio si no tenía; al pasarlo a "Terminado", se pone hoy como fin si no tenía. *(Decisión de Claude.)*
 
 ## 9. Importar la hoja
 
