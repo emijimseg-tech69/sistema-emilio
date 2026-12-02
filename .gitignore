@@ -1,0 +1,7 @@
+# Datos personales: nunca al repositorio
+*.xlsx
+*.xls
+*.csv
+*.pdf
+.env
+.env.*
