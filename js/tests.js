@@ -95,6 +95,7 @@ prueba('categorías de la rutina', () => {
   igual(categoriaDe('Pausa: caminar, agua (sin redes)'), 'descanso');
   igual(categoriaDe('SAAR ligero: WhatsApp, pendientes'), 'saar');
   igual(categoriaDe('Traslado a la EBC (podcast)'), 'escuela');
+  igual(categoriaDe('EBC · en recesos: tareas o SAAR ligero'), 'escuela');
   igual(categoriaDe('Inversión: Bolsa Virtual + Anki 10 min'), 'aprendizaje');
   igual(categoriaDe('Gym 90 min'), 'salud');
   igual(categoriaDe('Despertar · agua · meditar 10 min'), 'salud');

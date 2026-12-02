@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sistema">
+<title>Sistema de Emilio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="cargando">
+  <header class="arriba">
+    <h1 id="titulo">Sistema</h1>
+    <a id="btn-ajustes" href="#ajustes" aria-label="Ajustes"></a>
+  </header>
+
+  <main id="vista"></main>
+
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#hoy" data-ruta="hoy"><span data-icono="hoy"></span>Hoy</a>
+    <a href="#habitos" data-ruta="habitos"><span data-icono="habitos"></span>Hábitos</a>
+    <a href="#lecturas" data-ruta="lecturas"><span data-icono="lecturas"></span>Lecturas</a>
+    <a href="#inversion" data-ruta="inversion"><span data-icono="inversion"></span>Inversión</a>
+    <a href="#semana" data-ruta="semana"><span data-icono="semana"></span>Semana</a>
+  </nav>
+
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

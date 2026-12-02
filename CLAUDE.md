@@ -17,11 +17,21 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - Código publicado en GitHub Pages (cuenta emijimseg-tech69, aprobado). Mismo método que `../boutique-app`.
 
 ## Cómo correrla
-(Se llena en la Fase 1.)
+- Local: preview `sistema-emilio` en `../.claude/launch.json` (Python `http.server` en el puerto 5173). Abre `http://localhost:5173`.
+- Modo demo: en la pantalla "Conectar", liga "Probar sin conexión". Guarda en localStorage (`se.demo.*`) y no pide login. Sirve para probar sin Supabase.
+- Pruebas: `http://localhost:5173/tests.html` (no hay Node en esta máquina; las pruebas corren en el navegador).
+- Base de datos: `supabase/esquema.sql` se pega en el SQL Editor de Supabase. Se puede correr más de una vez.
+- Al publicar cambios, sube `CACHE` en `sw.js` (el service worker usa la red primero, así que no es crítico).
+
+## Archivos
+- `js/logic.js`: lógica pura (bloque actual, puntaje, categorías). `js/importar.js`: hoja → datos.
+- `js/api.js`: Supabase por REST (sin librería) + modo demo. `js/datos.js`: consultas comunes.
+- `js/vistas/*.js`: una pantalla por archivo. `js/app.js`: navegación, conectar y entrar.
+- SheetJS se carga desde cdn.sheetjs.com solo al importar.
 
 ## Estado
 - [x] Fase 0: plan y diseño (2026-12-01). Emilio eligió Supabase desde la Fase 1, tiene iPhone y aprobó publicar en GitHub.
-- [ ] Fase 1: Supabase + login + importar hoja + Hoy + Rutina + Hábitos
+- [ ] Fase 1: código listo y probado en modo demo con la hoja real (2026-12-01). Falta: Emilio crea Supabase, pega el esquema y crea su usuario; publicar en GitHub Pages; probar en el iPhone.
 - [ ] Fase 2: Lecturas + repaso espaciado + Revisión semanal
 - [ ] Fase 3: Inversión
 - [ ] Fase 4: Recordatorios + exportar
@@ -30,3 +40,5 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - 2026-12-01: Supabase desde el inicio en lugar de guardar solo en el aparato (lo pidió Emilio, para tener los mismos datos en el iPhone y en la compu).
 - 2026-12-01: Los hábitos que no aplican ese día no cuentan para el % (ver diseño, punto 8).
 - 2026-12-01: Sin guardado sin conexión en la Fase 1.
+- 2026-12-01: En el calendario, un día sin ningún registro sale vacío y no cuenta para los promedios (no se pinta como 0 %).
+- 2026-12-01: La regla de categoría "escuela" (EBC/traslado/regreso) va antes que SAAR, porque "EBC · en recesos: … SAAR ligero" es escuela.

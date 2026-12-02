@@ -92,8 +92,8 @@ export function puntajeDia(habitos, registros, fecha) {
 const REGLAS_CATEGORIA = [
   [/^(libre|pausa|dormir|noche libre|cierre)/i, 'descanso'],
   [/^campo/i, 'campo'],
-  [/SAAR/, 'saar'],
   [/EBC|traslado|regreso/i, 'escuela'],
+  [/SAAR/, 'saar'],
   [/lectura|inversi|anki|revisi/i, 'aprendizaje'],
   [/gym|mtb|bici|caminar|despertar|meditar/i, 'salud'],
   [/casa|familia|desayuno|comer|comida|social|cena|bañarse|preparar/i, 'casa'],
