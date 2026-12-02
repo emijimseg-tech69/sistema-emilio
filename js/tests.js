@@ -313,6 +313,7 @@ prueba('nombresDeBloques: únicos, ordenados y con resumen', () => {
 prueba('filasExport: sin id ni user_id y con nombres en lugar de referencias', () => {
   const filas = [{ id: 9, user_id: 'u', fecha: '2026-12-01', habito_id: 4, hecho: true }];
   igual(filasExport(filas, { habito_id: ['Hábito', { 4: 'Gym' }] }), [{ fecha: '2026-12-01', 'Hábito': 'Gym', hecho: true }]);
+  igual(filasExport([{ nombre: 'Gym', dias: [1, 2, 3] }]), [{ nombre: 'Gym', dias: '1, 2, 3' }]);
 });
 
 const resumen = document.getElementById('resumen');

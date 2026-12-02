@@ -364,3 +364,8 @@ table.fr tr.fuerte td:first-child { box-shadow: inset 3px 0 0 var(--aprendizaje)
   .habito:hover, .fila-bloque:hover, .fila-regla:hover { background: var(--campo-fondo); border-radius: 10px; }
 }
 .nota.aviso-fr { margin: 0 0 8px; color: var(--texto); }
+
+/* ── Ajustes: exportar y recordatorios ── */
+.texto-chico { font-size: 14px; margin-bottom: 10px; }
+.fila-csv { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; align-items: center; }
+.fila-csv > * { min-width: 0; }

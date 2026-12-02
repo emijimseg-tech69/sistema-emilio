@@ -308,7 +308,7 @@ export function filasExport(filas, cambios = {}) {
     const o = {};
     for (const [k, v] of Object.entries(f)) {
       if (k === 'id' || k === 'user_id') continue;
-      if (cambios[k]) { const [nombre, mapa] = cambios[k]; o[nombre] = mapa[v] ?? v; } else o[k] = v;
+      if (cambios[k]) { const [nombre, mapa] = cambios[k]; o[nombre] = mapa[v] ?? v; } else o[k] = Array.isArray(v) ? v.join(', ') : v;
     }
     return o;
   });
