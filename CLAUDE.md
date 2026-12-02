@@ -31,7 +31,9 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 
 ## Estado
 - [x] Fase 0: plan y diseño (2026-12-01). Emilio eligió Supabase desde la Fase 1, tiene iPhone y aprobó publicar en GitHub.
-- [ ] Fase 1: código listo y probado en modo demo con la hoja real (2026-12-01). Falta: Emilio crea Supabase, pega el esquema y crea su usuario; publicar en GitHub Pages; probar en el iPhone.
+- [x] Fase 1 (2026-12-01): Hoy, Rutina y Hábitos con login de Supabase. Hoja importada. Publicada en https://emijimseg-tech69.github.io/sistema-emilio/ (repo emijimseg-tech69/sistema-emilio, Pages desde main /root). Funciona en el iPhone de Emilio.
+  - Proyecto Supabase: `sistema-emilio`, región us-east-1. Registros nuevos desactivados.
+  - Para subir cambios: `git push` (credential.helper=manager en la config local; usa la sesión guardada de GitHub).
 - [ ] Fase 2: Lecturas + repaso espaciado + Revisión semanal
 - [ ] Fase 3: Inversión
 - [ ] Fase 4: Recordatorios + exportar
