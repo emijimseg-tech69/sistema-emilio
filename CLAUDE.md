@@ -17,7 +17,8 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - Código publicado en GitHub Pages (cuenta emijimseg-tech69, aprobado). Mismo método que `../boutique-app`.
 
 ## Cómo correrla
-- Local: preview `sistema-emilio` en `../.claude/launch.json` (Python `http.server` en el puerto 5173). Abre `http://localhost:5173`.
+- Local: preview `sistema-emilio` en `.claude/launch.json` (`python servidor.py`, puerto 5173, sin caché para ver siempre el código nuevo). Abre `http://localhost:5173`.
+- Rutas: `#hoy`, `#rutina`, `#habitos`, `#lecturas`, `#lecturas/<id>`, `#lecturas/repaso`, `#semana`, `#ajustes`. La parte después de `/` llega como `param` a `render(el, param)`.
 - Modo demo: en la pantalla "Conectar", liga "Probar sin conexión". Guarda en localStorage (`se.demo.*`) y no pide login. Sirve para probar sin Supabase.
 - Pruebas: `http://localhost:5173/tests.html` (no hay Node en esta máquina; las pruebas corren en el navegador).
 - Base de datos: `supabase/esquema.sql` se pega en el SQL Editor de Supabase. Se puede correr más de una vez.
@@ -34,7 +35,7 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - [x] Fase 1 (2026-12-01): Hoy, Rutina y Hábitos con login de Supabase. Hoja importada. Publicada en https://emijimseg-tech69.github.io/sistema-emilio/ (repo emijimseg-tech69/sistema-emilio, Pages desde main /root). Funciona en el iPhone de Emilio.
   - Proyecto Supabase: `sistema-emilio`, región us-east-1. Registros nuevos desactivados.
   - Para subir cambios: `git push` (credential.helper=manager en la config local; usa la sesión guardada de GitHub).
-- [ ] Fase 2: Lecturas + repaso espaciado + Revisión semanal
+- [x] Fase 2 (2026-12-01): Lecturas (lista por estado, ficha, 3 ideas por sesión), Repaso "ocultas primero" (`#lecturas/repaso`) y Revisión semanal con gráfica de 12 semanas (tres filas pequeñas, cada una con su escala). Probada en modo demo y publicada.
 - [ ] Fase 3: Inversión
 - [ ] Fase 4: Recordatorios + exportar
 
@@ -43,4 +44,6 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - 2026-12-01: Los hábitos que no aplican ese día no cuentan para el % (ver diseño, punto 8).
 - 2026-12-01: Sin guardado sin conexión en la Fase 1.
 - 2026-12-01: En el calendario, un día sin ningún registro sale vacío y no cuenta para los promedios (no se pinta como 0 %).
+- 2026-12-01: Repaso con la idea oculta primero (opción B, la eligió Emilio): pista de libro + sesión, luego "Mostrar" y se marca cada idea.
+- 2026-12-01: Las fechas de ideas y repasos se mandan desde el aparato (no se usa `current_date` de Supabase, que va en UTC).
 - 2026-12-01: La regla de categoría "escuela" (EBC/traslado/regreso) va antes que SAAR, porque "EBC · en recesos: … SAAR ligero" es escuela.

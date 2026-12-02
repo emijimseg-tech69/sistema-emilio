@@ -252,6 +252,74 @@ body.sin-sesion #aviso { bottom: 24px; }
 .proximamente { text-align: center; padding: 48px 24px; color: var(--suave); }
 .proximamente .icono svg { width: 40px; height: 40px; }
 
+/* ── Lecturas ── */
+.oculto { display: none; }
+.acciones.centro { justify-content: center; }
+a.boton { text-decoration: none; }
+.volver { display: inline-block; margin: 0 4px 10px; color: var(--suave); text-decoration: none; font-size: 15px; }
+.libros, .ideas, .ideas-repaso { list-style: none; margin: 0; padding: 0; }
+.libros li + li, .ideas li + li, .ideas-repaso li + li { border-top: 1px solid var(--linea); }
+.fila-libro { display: flex; flex-direction: column; gap: 2px; padding: 11px 2px; text-decoration: none; }
+.titulo-libro { font-weight: 600; }
+.meta, .fila-idea small { font-size: 13px; color: var(--suave); }
+.tarjeta input.titulo-grande { font-size: 19px; font-weight: 650; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dos > * { min-width: 0; }
+.tarjeta input[type="date"] {
+  display: block; min-width: 0; width: 100%; -webkit-appearance: none; appearance: none; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--linea); background: var(--campo-fondo);
+}
+.ideas-sesion { display: grid; gap: 8px; }
+.pista-ideas { font-size: 14px; margin-bottom: 10px; }
+.sesion + .sesion { margin-top: 12px; }
+.sesion-fecha { font-size: 13px; color: var(--suave); margin-bottom: 2px; }
+.fila-idea { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 10px 2px; border: 0; background: none; text-align: left; font-size: 15px; }
+.repaso-aviso { border-left: 5px solid var(--aprendizaje); }
+
+.pista { border-top: 5px solid var(--aprendizaje); }
+.libro-pista { font-size: 19px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 2px; }
+.pregunta { font-size: 22px; font-weight: 700; margin: 18px 0 8px; letter-spacing: -.01em; }
+.ideas-repaso li { padding: 12px 0; }
+.ideas-repaso p { margin: 0 0 10px; font-size: 17px; }
+.botones-repaso { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.boton.si { background: var(--salud); color: #fff; }
+.marcada { font-size: 14px; font-weight: 600; }
+.marcada.si { color: var(--salud); }
+.marcada.no { color: var(--suave); }
+.fin-repaso .pregunta { margin-top: 4px; }
+
+/* ── Semana ── */
+.mes-nav button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mes-nav button:disabled { opacity: .3; }
+.mes-nav strong { text-align: center; font-size: 16px; }
+.resumen small + b + small { margin-top: 2px; }
+.sub { font-size: 13px; color: var(--suave); margin: 14px 0 4px; }
+.lista-simple { list-style: none; margin: 0; padding: 0; }
+.lista-simple li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px; }
+.lista-simple li + li { border-top: 1px solid var(--linea); }
+.lista-simple small { color: var(--suave); white-space: nowrap; font-size: 13px; }
+.tarjeta input[type="number"] {
+  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--linea); background: var(--campo-fondo); font-variant-numeric: tabular-nums;
+}
+.animo { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.animo button {
+  min-height: 40px; padding: 0; border-radius: 9px; border: 1px solid var(--linea);
+  background: var(--tarjeta); color: var(--suave); font-variant-numeric: tabular-nums;
+}
+.animo button.activo { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); font-weight: 700; }
+
+.fila-grafica + .fila-grafica { margin-top: 14px; }
+.fila-titulo { display: flex; justify-content: space-between; font-size: 13px; color: var(--suave); margin-bottom: 4px; }
+.fila-titulo b { color: var(--texto); font-variant-numeric: tabular-nums; }
+svg.mini { display: block; width: 100%; height: auto; overflow: visible; }
+svg.mini .base { stroke: var(--linea); stroke-width: 1; }
+svg.mini .barra { cursor: pointer; }
+svg.mini .barra path { opacity: .45; transition: opacity .15s; }
+svg.mini .barra.elegida path, svg.mini .barra:hover path { opacity: 1; }
+.eje { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--suave); }
+
 @media (hover: hover) {
+  .fila-libro:hover, .fila-idea:hover { background: var(--campo-fondo); border-radius: 10px; }
   .habito:hover, .fila-bloque:hover, .fila-regla:hover { background: var(--campo-fondo); border-radius: 10px; }
 }

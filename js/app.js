@@ -5,6 +5,8 @@ import * as hoy from './vistas/hoy.js';
 import * as rutina from './vistas/rutina.js';
 import * as habitos from './vistas/habitos.js';
 import * as ajustes from './vistas/ajustes.js';
+import * as lecturas from './vistas/lecturas.js';
+import * as semana from './vistas/semana.js';
 
 const proximamente = (titulo, fase, nombreIcono) => ({
   titulo,
@@ -16,9 +18,9 @@ const VISTAS = {
   hoy: { titulo: 'Hoy', ...hoy },
   rutina: { titulo: 'Rutina', ...rutina },
   habitos: { titulo: 'Hábitos', ...habitos },
-  lecturas: proximamente('Lecturas', 2, 'lecturas'),
+  lecturas: { titulo: 'Lecturas', ...lecturas },
   inversion: proximamente('Inversión', 3, 'inversion'),
-  semana: proximamente('Revisión semanal', 2, 'semana'),
+  semana: { titulo: 'Semana', ...semana },
   ajustes: { titulo: 'Ajustes', ...ajustes },
 };
 
@@ -85,14 +87,15 @@ async function mostrar() {
   if (!config()) { titulo.textContent = ''; return pantallaConectar(); }
   if (!haySesion()) { titulo.textContent = ''; return pantallaEntrar(); }
 
-  const ruta = location.hash.slice(1) || 'hoy';
+  // Rutas: #hoy, #lecturas, #lecturas/12 (el número es un parámetro para la vista)
+  const [ruta, param] = (location.hash.slice(1) || 'hoy').split('/');
   const v = VISTAS[ruta] || VISTAS.hoy;
   titulo.textContent = v.titulo;
   document.querySelectorAll('.tabs a').forEach(a =>
     a.classList.toggle('activa', a.dataset.ruta === ruta || (ruta === 'rutina' && a.dataset.ruta === 'hoy')));
   window.scrollTo(0, 0);
   try {
-    limpiar = (await v.render(vista)) || null;
+    limpiar = (await v.render(vista, param)) || null;
   } catch (e) {
     console.error(e);
     if (e instanceof SesionVencida) { aviso(e.message, 'error'); return mostrar(); }
