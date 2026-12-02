@@ -21,14 +21,16 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - Rutas: `#hoy`, `#rutina`, `#habitos`, `#lecturas`, `#lecturas/<id>`, `#lecturas/repaso`, `#inversion`, `#inversion/fuerza`, `#inversion/estacionalidad`, `#semana`, `#ajustes`. La parte después de `/` llega como `param` a `render(el, param)`.
 - Modo demo: en la pantalla "Conectar", liga "Probar sin conexión". Guarda en localStorage (`se.demo.*`) y no pide login. Sirve para probar sin Supabase.
 - Pruebas: `http://localhost:5173/tests.html` (no hay Node en esta máquina; las pruebas corren en el navegador).
-- Base de datos: `supabase/esquema.sql` se pega en el SQL Editor de Supabase. Se puede correr más de una vez.
+- Base de datos: `supabase/esquema.sql` se pega en el SQL Editor de Supabase. Se puede correr más de una vez. Recordatorios: `supabase/recordatorios.sql` (tablas, `push_config` y el reloj pg_cron de cada minuto).
+- Función de avisos: `supabase/functions/recordatorios/index.ts`, pegada en Supabase → Edge Functions (editor del panel) con "Verify JWT" apagado. Si cambias `horaMexico`/`avisosQueTocan` en `js/logic.js`, cambia también su copia en la función y vuelve a publicarla en el panel.
 - Al publicar cambios, sube `CACHE` en `sw.js` (el service worker usa la red primero, así que no es crítico).
 
 ## Archivos
 - `js/logic.js`: lógica pura (bloque actual, puntaje, categorías). `js/importar.js`: hoja → datos.
 - `js/api.js`: Supabase por REST (sin librería) + modo demo. `js/datos.js`: consultas comunes.
 - `js/vistas/*.js`: una pantalla por archivo. `js/app.js`: navegación, conectar y entrar.
-- SheetJS se carga desde cdn.sheetjs.com solo al importar.
+- `js/avisos.js`: activar/desactivar/probar avisos en el aparato. `sw.js` muestra el aviso (`push`) y abre la app al tocarlo.
+- SheetJS se carga desde cdn.sheetjs.com solo al importar o exportar.
 
 ## Estado
 - [x] Fase 0: plan y diseño (2026-12-01). Emilio eligió Supabase desde la Fase 1, tiene iPhone y aprobó publicar en GitHub.
@@ -37,7 +39,7 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
   - Para subir cambios: `git push` (credential.helper=manager en la config local; usa la sesión guardada de GitHub).
 - [x] Fase 2 (2026-12-01): Lecturas (lista por estado, ficha, 3 ideas por sesión), Repaso "ocultas primero" (`#lecturas/repaso`) y Revisión semanal con gráfica de 12 semanas (tres filas pequeñas, cada una con su escala). Probada en modo demo y publicada.
 - [x] Fase 3 (2026-12-01): Inversión con tres secciones. Bitácora: resumen con capital virtual, tesis y stop obligatorios, riesgo en vivo, cerrar con lección. Fuerza relativa: los 11 ETFs de Carr contra SPY, captura semanal manual (se pueden capturar fechas pasadas), tabla a 1/3/6 meses. Estacionalidad: patrones por mes y otros ciclos. Probada en modo demo y publicada.
-- [ ] Fase 4: Recordatorios + exportar
+- [ ] Fase 4 (2026-12-02): Exportar (Excel con una hoja por sección, o CSV) y Recordatorios (un interruptor por nombre de bloque, aviso 5 min antes, vía pg_cron + Edge Function + Web Push). Código publicado; falta que Emilio configure Supabase y lo pruebe en el iPhone.
 
 ## Decisiones
 - 2026-12-01: Supabase desde el inicio en lugar de guardar solo en el aparato (lo pidió Emilio, para tener los mismos datos en el iPhone y en la compu).
@@ -50,3 +52,4 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
 - 2026-12-01: Universo de fuerza relativa = 11 ETFs sectoriales de EE. UU. contra SPY (opción A, la eligió Emilio). Lista editable.
 - 2026-12-01: Si el stop está arriba de la entrada, la operación es una venta en corto: el resultado se invierte (gana si baja) y se marca "Corto".
 - 2026-12-01: Sin alertas de precios. Fuera del bloque de inversión de la rutina solo se muestra una línea discreta con su horario.
+- 2026-12-02: Recordatorios por notificaciones de la app vía Supabase (opción A, la eligió Emilio). Un interruptor por nombre de bloque, todos apagados al inicio, aviso 5 min antes. Las llaves VAPID las genera la función y viven en `push_config` (sin acceso desde la app).

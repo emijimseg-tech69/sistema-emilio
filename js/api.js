@@ -129,6 +129,20 @@ async function rest(metodo, ruta, cuerpo, prefer) {
   return texto ? JSON.parse(texto) : [];
 }
 
+/** Llama a una Edge Function de Supabase con la sesión de Emilio. */
+export async function llamarFuncion(nombre, cuerpo) {
+  const { url, llave } = config();
+  const r = await pedir(`${url}/functions/v1/${nombre}`, {
+    method: 'POST',
+    headers: { apikey: llave, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+  if (r.status === 404) throw new Error('Falta configurar los avisos en Supabase (la función "recordatorios").');
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error || `La función respondió ${r.status}.`);
+  return datos;
+}
+
 const remoto = {
   listar: (tabla, op) => rest('GET', `${tabla}?${consulta(op)}`),
   insertar: (tabla, filas) => rest('POST', tabla, filas, 'return=representation'),

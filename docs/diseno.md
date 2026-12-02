@@ -123,7 +123,7 @@ Todas llevan `user_id` (el dueño) y la regla de seguridad.
 - **Fase 1:** cuenta de Supabase, tablas, inicio de sesión, importar la hoja, Hoy + Rutina + Hábitos, instalable en el iPhone, publicada en GitHub Pages.
 - **Fase 2:** Lecturas + repaso espaciado + Revisión semanal.
 - **Fase 3:** Inversión (bitácora, fuerza relativa con captura manual, estacionalidad).
-- **Fase 4:** recordatorios por bloque, cada uno con su interruptor (notificaciones web de la app instalada, enviadas por una función programada de Supabase; se confirma con Emilio antes de crear cualquier cosa), y exportar a Excel/CSV.
+- **Fase 4** (diseño detallado en `docs/superpowers/specs/2026-12-01-fase-4-design.md`)**:** recordatorios por bloque, cada uno con su interruptor (notificaciones web de la app instalada, enviadas por una función programada de Supabase; se confirma con Emilio antes de crear cualquier cosa), y exportar a Excel/CSV.
 
 ## 11. Lo que decide quien lo construye
 

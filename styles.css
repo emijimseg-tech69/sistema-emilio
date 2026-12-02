@@ -369,3 +369,23 @@ table.fr tr.fuerte td:first-child { box-shadow: inset 3px 0 0 var(--aprendizaje)
 .texto-chico { font-size: 14px; margin-bottom: 10px; }
 .fila-csv { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; align-items: center; }
 .fila-csv > * { min-width: 0; }
+.estado-avisos { margin-bottom: 8px; }
+.activos { margin: 0; font-weight: 600; color: var(--salud); font-size: 15px; }
+.interruptores { list-style: none; margin: 8px 0 0; padding: 0; }
+.interruptores li + li { border-top: 1px solid var(--linea); }
+.interruptores label { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 10px; padding: 9px 2px; cursor: pointer; }
+.interruptores i { width: 10px; height: 10px; border-radius: 50%; background: var(--color); }
+.interruptores span { min-width: 0; display: flex; flex-direction: column; }
+.interruptores b { font-weight: 500; font-size: 15px; }
+.interruptores small { color: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+input[role="switch"] {
+  -webkit-appearance: none; appearance: none; width: 46px; height: 28px; border-radius: 14px; margin: 0;
+  background: var(--linea); position: relative; cursor: pointer; transition: background .15s; flex: none;
+}
+input[role="switch"]::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s;
+}
+input[role="switch"]:checked { background: var(--salud); }
+input[role="switch"]:checked::after { transform: translateX(18px); }
+input[role="switch"]:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }

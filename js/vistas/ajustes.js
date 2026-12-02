@@ -1,7 +1,9 @@
 // Ajustes: importar la hoja, exportar, recordatorios, tema y cuenta.
 import { db, config, esDemo, correoSesion, salir, borrarConfig } from '../api.js';
 import { leerLibro } from '../importar.js';
-import { fechaClave, filasExport } from '../logic.js';
+import { fechaClave, filasExport, nombresDeBloques, CATEGORIAS } from '../logic.js';
+import * as D from '../datos.js';
+import * as Avisos from '../avisos.js';
 import { h, aviso, DIAS_LARGOS } from '../ui.js';
 
 const SHEETJS = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
@@ -52,6 +54,80 @@ export async function guardarImportacion(datos, paso = () => {}) {
   for (const t of enTrozos(datos.notas)) await db.upsert('dias', t, 'user_id,fecha');
   paso('Libros…');
   for (const t of enTrozos(datos.libros)) await db.upsert('libros', t, 'user_id,titulo');
+}
+
+// ───────────── Recordatorios ─────────────
+function tarjetaRecordatorios() {
+  const estado = h('div', { class: 'estado-avisos' });
+  const lista = h('div');
+
+  const ocupado = (boton, fn) => async () => {
+    boton.disabled = true;
+    try { await fn(); } catch (e) { aviso(e.message, 'error'); }
+    boton.disabled = false;
+  };
+
+  async function pintarEstado() {
+    if (esDemo()) {
+      estado.replaceChildren(h('p', { class: 'vacio texto-chico' }, 'En modo demo los avisos no llegan. Puedes elegir los bloques; los avisos funcionan conectado a Supabase.'));
+      return;
+    }
+    if (!Avisos.soporta()) {
+      estado.replaceChildren(h('p', { class: 'vacio texto-chico' }, 'Para recibir avisos en el iPhone, abre la app desde su ícono en tu pantalla de inicio (iOS 16.4 o más).'));
+      return;
+    }
+    if (Avisos.permisoNegado()) {
+      estado.replaceChildren(h('p', { class: 'vacio texto-chico' }, 'Los avisos están bloqueados para esta app. En el iPhone: Configuración → Notificaciones → Sistema de Emilio. En la compu: el candado junto a la dirección de la página.'));
+      return;
+    }
+    const sub = await Avisos.suscripcionActual();
+    if (sub) {
+      const probar = h('button', { class: 'boton secundario' }, 'Mandar aviso de prueba');
+      probar.onclick = ocupado(probar, async () => {
+        const n = await Avisos.probar();
+        aviso(n ? 'Listo: el aviso va en camino.' : 'No hay aparatos activados.');
+      });
+      const quitar = h('button', { class: 'boton peligro' }, 'Desactivar aquí');
+      quitar.onclick = ocupado(quitar, async () => { await Avisos.desactivar(); aviso('Avisos desactivados en este aparato'); await pintarEstado(); });
+      estado.replaceChildren(h('p', { class: 'activos' }, '✓ Avisos activos en este aparato'), h('div', { class: 'acciones', style: { marginTop: '6px' } }, probar, quitar));
+    } else {
+      const activar = h('button', { class: 'boton' }, 'Activar avisos en este aparato');
+      activar.onclick = ocupado(activar, async () => { await Avisos.activar(); aviso('Avisos activados'); await pintarEstado(); });
+      estado.replaceChildren(h('div', { class: 'acciones', style: { marginTop: 0 } }, activar));
+    }
+  }
+
+  async function pintarLista() {
+    let bloques, guardados;
+    try { [bloques, guardados] = await Promise.all([D.bloques(), db.listar('recordatorios')]); }
+    catch (e) {
+      const faltaTabla = /recordatorios/.test(e.message) && /(find|exist)/i.test(e.message);
+      lista.replaceChildren(h('p', { class: 'vacio texto-chico' }, faltaTabla
+        ? 'Falta preparar Supabase para los recordatorios (el archivo recordatorios.sql).' : e.message));
+      return;
+    }
+    const prendidos = new Set(guardados.filter(r => r.activo).map(r => r.nombre));
+    const nombres = nombresDeBloques(bloques);
+    if (!nombres.length) { lista.replaceChildren(h('p', { class: 'vacio texto-chico' }, 'Primero importa tu rutina.')); return; }
+    lista.replaceChildren(h('ul', { class: 'interruptores' }, nombres.map(n => {
+      const casilla = h('input', { type: 'checkbox', role: 'switch', checked: prendidos.has(n.nombre), 'aria-label': `Aviso de ${n.nombre}` });
+      casilla.addEventListener('change', async () => {
+        try { await db.upsert('recordatorios', [{ nombre: n.nombre, activo: casilla.checked }], 'user_id,nombre'); }
+        catch (e) { casilla.checked = !casilla.checked; aviso(e.message, 'error'); }
+      });
+      return h('li', {}, h('label', {},
+        h('i', { style: { '--color': CATEGORIAS[n.categoria]?.color || 'var(--descanso)' } }),
+        h('span', {}, h('b', {}, n.nombre), h('small', {}, n.resumen)),
+        casilla));
+    })));
+  }
+
+  pintarEstado().catch(e => aviso(e.message, 'error'));
+  pintarLista();
+  return h('section', { class: 'tarjeta' },
+    h('h2', {}, 'Recordatorios'),
+    h('p', { class: 'vacio texto-chico' }, 'Un aviso 5 minutos antes del bloque. Prende solo los que quieras.'),
+    estado, lista);
 }
 
 // ───────────── Exportar ─────────────
@@ -139,6 +215,8 @@ function tarjetaExportar() {
 }
 
 export async function render(el) {
+  el.append(tarjetaRecordatorios());
+
   // ── Importar ──
   const archivo = h('input', { type: 'file', accept: '.xlsx,.xls', class: 'campo', 'aria-label': 'Archivo de Excel' });
   const resumen = h('div');
