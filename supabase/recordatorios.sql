@@ -59,6 +59,12 @@ insert into push_config (id) values (1) on conflict (id) do nothing;
 alter table push_config enable row level security;
 revoke all on push_config from anon, authenticated;
 
+-- La función "recordatorios" entra como service_role: necesita permiso explícito en las tablas que usa
+-- (en proyectos nuevos de Supabase no se da solo).
+grant select, insert, update, delete
+  on push_config, recordatorios, suscripciones_push, avisos_enviados, rutina_bloques to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- ───────────── Reloj de cada minuto ─────────────
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
