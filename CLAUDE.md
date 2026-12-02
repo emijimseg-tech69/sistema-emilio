@@ -39,7 +39,8 @@ App personal (PWA) de Emilio para su rutina, hábitos, lecturas con repaso espac
   - Para subir cambios: `git push` (credential.helper=manager en la config local; usa la sesión guardada de GitHub).
 - [x] Fase 2 (2026-12-01): Lecturas (lista por estado, ficha, 3 ideas por sesión), Repaso "ocultas primero" (`#lecturas/repaso`) y Revisión semanal con gráfica de 12 semanas (tres filas pequeñas, cada una con su escala). Probada en modo demo y publicada.
 - [x] Fase 3 (2026-12-01): Inversión con tres secciones. Bitácora: resumen con capital virtual, tesis y stop obligatorios, riesgo en vivo, cerrar con lección. Fuerza relativa: los 11 ETFs de Carr contra SPY, captura semanal manual (se pueden capturar fechas pasadas), tabla a 1/3/6 meses. Estacionalidad: patrones por mes y otros ciclos. Probada en modo demo y publicada.
-- [ ] Fase 4 (2026-12-02): Exportar (Excel con una hoja por sección, o CSV) y Recordatorios (un interruptor por nombre de bloque, aviso 5 min antes, vía pg_cron + Edge Function + Web Push). Código publicado; falta que Emilio configure Supabase y lo pruebe en el iPhone.
+- [x] Fase 4 (2026-12-02): Exportar (Excel con una hoja por sección, o CSV) y Recordatorios (un interruptor por nombre de bloque, aviso 5 min antes, vía pg_cron + Edge Function + Web Push). Emilio corrió `recordatorios.sql`, publicó la función y el aviso de prueba le llegó al iPhone.
+  - Ojo: en este proyecto de Supabase las tablas nuevas no dan permisos solos; hay que hacer `grant` explícito a `authenticated` y a `service_role`.
 
 ## Decisiones
 - 2026-12-01: Supabase desde el inicio en lugar de guardar solo en el aparato (lo pidió Emilio, para tener los mismos datos en el iPhone y en la compu).
