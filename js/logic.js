@@ -155,6 +155,86 @@ export function promedioSemana(habitos, registros, lunes, hoy) {
   return { pct: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null, dias: pcts.length };
 }
 
+// ───────────── Inversión ─────────────
+const redondea = (n, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
+
+/** Convierte lo que se escribe en un campo a número. Acepta coma decimal ("12,5"). */
+export function numero(texto) {
+  if (texto === null || texto === undefined) return null;
+  const t = String(texto).trim().replace(/\s/g, '').replace(',', '.');
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function resultadoOperacion(op) {
+  if (op.precio_salida === null || op.precio_salida === undefined) return null;
+  const entrada = Number(op.precio_entrada), salida = Number(op.precio_salida), cantidad = Number(op.cantidad);
+  return { pesos: redondea((salida - entrada) * cantidad, 2), pct: redondea((salida / entrada - 1) * 100, 2) };
+}
+
+/** Lo que se pierde si el precio toca el stop. */
+export function riesgoOperacion(op, capital) {
+  const pesos = redondea(Math.abs(Number(op.precio_entrada) - Number(op.stop)) * Number(op.cantidad), 2);
+  return { pesos, pct: capital ? redondea((pesos / capital) * 100, 2) : null };
+}
+
+export function resumenBitacora(ops, capitalInicial) {
+  const resultados = ops.map(resultadoOperacion).filter(Boolean);
+  const resultado = redondea(resultados.reduce((t, r) => t + r.pesos, 0), 2);
+  const ganadoras = resultados.filter(r => r.pesos > 0).length;
+  const tieneCapital = capitalInicial !== null && capitalInicial !== undefined && capitalInicial !== '';
+  return {
+    resultado,
+    capitalActual: tieneCapital ? redondea(Number(capitalInicial) + resultado, 2) : null,
+    cerradas: resultados.length,
+    abiertas: ops.length - resultados.length,
+    ganadoras,
+    pctGanadoras: resultados.length ? Math.round((ganadoras / resultados.length) * 100) : null,
+  };
+}
+
+const PERIODOS = { 1: 4, 3: 13, 6: 26 }; // meses → semanas
+
+/**
+ * Fuerza relativa de cada sector contra el índice (Carr): (1 + r_sector) / (1 + r_índice) − 1, en %.
+ * Usa la captura más reciente y, para cada periodo, la captura más cercana a esa fecha (±7 días).
+ */
+export function fuerzaRelativa(simbolos, precios) {
+  const indice = simbolos.find(s => s.es_indice);
+  const fechas = [...new Set(precios.map(p => p.fecha))].sort();
+  const actual = fechas.length ? fechas[fechas.length - 1] : null;
+  const precio = (sim, f) => {
+    const p = precios.find(x => x.simbolo === sim && x.fecha === f);
+    return p ? Number(p.precio) : null;
+  };
+  const referencia = semanas => {
+    const objetivo = deClave(sumarDias(actual, -7 * semanas));
+    let mejor = null, distancia = Infinity;
+    for (const f of fechas) {
+      if (f >= actual) continue;
+      const d = Math.abs(deClave(f) - objetivo) / 86400000;
+      if (d <= 7 && d < distancia) { mejor = f; distancia = d; }
+    }
+    return mejor;
+  };
+  const refs = actual ? Object.fromEntries(Object.entries(PERIODOS).map(([m, s]) => [m, referencia(s)])) : {};
+
+  const filas = simbolos.filter(s => !s.es_indice).map(s => {
+    const fr = {};
+    for (const m of Object.keys(PERIODOS)) {
+      const ref = refs[m];
+      const v = indice && ref ? [precio(s.simbolo, actual), precio(s.simbolo, ref), precio(indice.simbolo, actual), precio(indice.simbolo, ref)] : [];
+      fr[m] = v.length && v.every(x => x) ? redondea(((v[0] / v[1]) / (v[2] / v[3]) - 1) * 100) : null;
+    }
+    const valores = Object.values(fr).filter(x => x !== null);
+    const promedio = valores.length ? redondea(valores.reduce((a, b) => a + b, 0) / valores.length) : null;
+    return { simbolo: s.simbolo, nombre: s.nombre, sector: s.sector, fr, promedio };
+  });
+  filas.sort((a, b) => (a.promedio === null) - (b.promedio === null) || (b.promedio ?? 0) - (a.promedio ?? 0) || a.simbolo.localeCompare(b.simbolo));
+  return { fecha: actual, faltaIndice: !indice || Boolean(actual && precio(indice.simbolo, actual) === null), filas };
+}
+
 /** "quedan 1 h 5 min" */
 export function duracionTexto(ms) {
   const min = Math.max(0, Math.ceil(ms / 60000));

@@ -6,6 +6,7 @@ import {
 import {
   INTERVALOS, sumarDias, lunesDe, siguienteRepaso, ideasPendientes, agruparRepaso, promedioSemana,
 } from './logic.js';
+import { numero, resultadoOperacion, riesgoOperacion, resumenBitacora, fuerzaRelativa } from './logic.js';
 import { leerLibro, serialAFecha, fraccionAHora } from './importar.js';
 
 const salida = document.getElementById('salida');
@@ -157,6 +158,56 @@ prueba('promedioSemana: solo días con registro y hasta hoy', () => {
 });
 prueba('promedioSemana sin datos → null', () =>
   igual(promedioSemana(habitos, [], '2026-11-30', '2026-12-06'), { pct: null, dias: 0 }));
+
+// ── Inversión: bitácora ──
+prueba('numero acepta coma decimal y vacío', () => {
+  igual(numero('12,5'), 12.5); igual(numero(' 1000 '), 1000); igual(numero(''), null); igual(numero('abc'), null);
+});
+const gana = { precio_entrada: 100, cantidad: 10, stop: 95, precio_salida: 110 };
+const pierde = { precio_entrada: 50, cantidad: 20, stop: 45, precio_salida: 45 };
+const abierta = { precio_entrada: 20, cantidad: 100, stop: 18, precio_salida: null };
+prueba('resultado de operación ganadora y perdedora', () => {
+  igual(resultadoOperacion(gana), { pesos: 100, pct: 10 });
+  igual(resultadoOperacion(pierde), { pesos: -100, pct: -10 });
+  igual(resultadoOperacion(abierta), null);
+});
+prueba('riesgo: lo que pierdes si toca el stop', () => {
+  igual(riesgoOperacion(abierta, 10000), { pesos: 200, pct: 2 });
+  igual(riesgoOperacion(abierta, null), { pesos: 200, pct: null });
+});
+prueba('resumen de bitácora con capital inicial', () => igual(resumenBitacora([gana, pierde, abierta, gana], 10000),
+  { resultado: 100, capitalActual: 10100, cerradas: 3, abiertas: 1, ganadoras: 2, pctGanadoras: 67 }));
+prueba('resumen sin capital inicial ni cerradas', () => igual(resumenBitacora([abierta], null),
+  { resultado: 0, capitalActual: null, cerradas: 0, abiertas: 1, ganadoras: 0, pctGanadoras: null }));
+
+// ── Inversión: fuerza relativa ──
+const sims = [
+  { simbolo: 'SPY', nombre: 'S&P 500', es_indice: true },
+  { simbolo: 'XLE', nombre: 'Energía', sector: 'Energía' },
+  { simbolo: 'XLK', nombre: 'Tecnología', sector: 'Tecnología' },
+  { simbolo: 'XLU', nombre: 'Servicios públicos', sector: 'Servicios públicos' },
+];
+const P = (fecha, simbolo, precio) => ({ fecha, simbolo, precio });
+const precios = [
+  ...['2026-05-29', '2026-08-28', '2026-11-02'].flatMap(f => [P(f, 'SPY', 100), P(f, 'XLK', 50), P(f, 'XLE', 80)]),
+  P('2026-11-27', 'SPY', 110), P('2026-11-27', 'XLK', 66), P('2026-11-27', 'XLE', 80), P('2026-11-27', 'XLU', 70),
+];
+prueba('fuerza relativa: ordena del más fuerte al más débil', () => {
+  const r = fuerzaRelativa(sims, precios);
+  igual(r.fecha, '2026-11-27');
+  igual(r.faltaIndice, false);
+  igual(r.filas.map(f => [f.simbolo, f.fr[1], f.fr[3], f.fr[6], f.promedio]), [
+    ['XLK', 20, 20, 20, 20],
+    ['XLE', -9.1, -9.1, -9.1, -9.1],
+    ['XLU', null, null, null, null],
+  ]);
+});
+prueba('fuerza relativa sin SPY → falta índice', () => {
+  const r = fuerzaRelativa(sims.slice(1), precios.filter(p => p.simbolo !== 'SPY'));
+  igual(r.faltaIndice, true);
+  igual(r.filas.every(f => f.promedio === null), true);
+});
+prueba('fuerza relativa sin precios', () => igual(fuerzaRelativa(sims, []).fecha, null));
 
 // ── Importar ──
 prueba('serialAFecha y fraccionAHora', () => {

@@ -100,7 +100,11 @@ Todas llevan `user_id` (el dueño) y la regla de seguridad.
   - Resultado % = salida ÷ entrada − 1.
   - Tesis y stop son obligatorios.
   - Resumen: capital actual = capital inicial + suma de resultados cerrados. % ganadoras = cerradas con ganancia ÷ cerradas.
-- **Fuerza relativa (Fase 3):** con los precios que Emilio captura cada semana, para 1, 3 y 6 meses: FR = (1 + rendimiento del sector) ÷ (1 + rendimiento del índice) − 1. Se ordena del más fuerte al más débil según el promedio de los tres periodos. *(Decisión de Claude; se revisa contra el libro de Carr en la Fase 3.)* El universo (emisoras de la BMV contra el IPC, ETFs contra el S&P 500, o los dos) se decide al empezar la Fase 3.
+- **Fuerza relativa (Fase 3):** con los precios que Emilio captura cada semana, para 1, 3 y 6 meses: FR = (1 + rendimiento del sector) ÷ (1 + rendimiento del índice) − 1. Se ordena del más fuerte al más débil según el promedio de los tres periodos. *(Decisión de Claude; se revisa contra el libro de Carr en la Fase 3.)* **Universo (decisión de Emilio, 2026-12-01: opción A):** los 11 ETFs sectoriales de EE. UU. contra SPY (S&P 500), como en el libro de Carr: XLK, XLF, XLV, XLY, XLP, XLE, XLI, XLB, XLU, XLRE y XLC. La lista se puede editar después. La Bolsa Virtual cubre EE. UU., México, España y otros mercados con CFDs.
+  - Periodos: 1 mes = 4 semanas, 3 meses = 13 y 6 meses = 26. Para cada uno se usa la captura más cercana a esa fecha, con 7 días de tolerancia. Si no hay captura, sale "—".
+  - Se pueden capturar fechas pasadas para llenar el historial de golpe.
+- **Riesgo de cada operación** = (entrada − stop) × cantidad, y su % del capital actual. Se muestra al registrarla, para ver cuánto pierdes si toca el stop. *(Decisión de Claude, siguiendo el manejo de riesgo de Carr.)*
+- **Bloque de inversión:** fuera del bloque de inversión de la rutina, la pantalla Inversión muestra una línea discreta: "Tu bloque de inversión es a las 15:00". No hay alertas ni notificaciones. *(Decisión de Claude.)*
 - **Revisión semanal:** la semana va de lunes a domingo. Se llenan solos el promedio de hábitos, las operaciones de la semana y los libros con ideas esa semana, o empezados o terminados en ella (según sus fechas de inicio y fin).
 - **Fechas de libros:** al pasar un libro a "Leyendo", se pone hoy como inicio si no tenía; al pasarlo a "Terminado", se pone hoy como fin si no tenía. *(Decisión de Claude.)*
 
